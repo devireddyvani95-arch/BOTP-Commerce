@@ -1,0 +1,90 @@
+public with sharing class AccountSwitcherController {
+
+    @AuraEnabled
+    public static String updateAccount(
+        String contactId,
+        String accountId
+    ) {
+
+        Long startTime = System.currentTimeMillis();
+
+        System.debug('===== ACCOUNT SWITCH STARTED =====');
+        System.debug('CONTACT ID = ' + contactId);
+        System.debug('ACCOUNT ID = ' + accountId);
+
+        try {
+
+            Contact con = [
+                SELECT Id,
+                       Name,
+                       Current_Account__c
+                FROM Contact
+                WHERE Id = :contactId
+                LIMIT 1
+            ];
+
+            System.debug('CONTACT NAME = ' + con.Name);
+
+            System.debug(
+                'PREVIOUS ACCOUNT = ' +
+                con.Current_Account__c
+            );
+
+            con.Current_Account__c = accountId;
+
+            update con;
+
+            Long endTime = System.currentTimeMillis();
+
+            System.debug('ACCOUNT SWITCH SUCCESSFUL');
+
+            System.debug(
+                'NEW ACCOUNT = ' +
+                accountId
+            );
+
+            System.debug(
+                'RESPONSE_TIME = ' +
+                (endTime - startTime) +
+                ' ms'
+            );
+
+            System.debug(
+                'QUERY_COUNT = ' +
+                Limits.getQueries()
+            );
+
+            System.debug(
+                'CPU_TIME = ' +
+                Limits.getCpuTime()
+            );
+
+            System.debug(
+                'HEAP_SIZE = ' +
+                Limits.getHeapSize()
+            );
+
+            return 'SUCCESS';
+
+        }
+        catch (Exception e) {
+
+            System.debug(
+                'ACCOUNT SWITCH FAILED'
+            );
+
+            System.debug(
+                'ERROR = ' +
+                e.getMessage()
+            );
+
+            System.debug(
+                'LINE = ' +
+                e.getLineNumber()
+            );
+
+            return 'ERROR : ' +
+                   e.getMessage();
+        }
+    }
+}
